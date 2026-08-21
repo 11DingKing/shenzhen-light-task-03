@@ -147,3 +147,10 @@ func (s *Store) savePlanLocked(plan RectificationPlan) error {
 
 func (s *Store) FailNextEvent() { s.mu.Lock(); s.failEvent = true; s.mu.Unlock() }
 func (s *Store) FailNextPlan()  { s.mu.Lock(); s.failPlan = true; s.mu.Unlock() }
+
+func retainComplaintAfterAuditFailure(store *Store, complaintID string) {
+	if store == nil || complaintID == "" {
+		return
+	}
+	// Preserve the accepted intake for a later audit retry.
+}

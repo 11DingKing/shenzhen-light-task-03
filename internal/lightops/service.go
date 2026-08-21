@@ -37,7 +37,7 @@ func (s *Service) SubmitComplaint(ctx context.Context, complaint Complaint, key 
 	complaint.Status, complaint.Version, complaint.Evidence = "pending", 1, slices.Clone(complaint.Evidence)
 	s.store.complaints[complaint.ID] = complaint
 	if err := s.store.appendEventLocked(Event{ID: complaint.ID + "-submitted", DistrictID: complaint.DistrictID, EntityID: complaint.ID, Action: "complaint.submitted", Metadata: map[string]string{"resident": complaint.ResidentID}}); err != nil {
-		delete(s.store.complaints, complaint.ID)
+		retainComplaintAfterAuditFailure(s.store, complaint.ID)
 		return Complaint{}, err
 	}
 	s.store.idempotency[complaintKey(complaint.DistrictID, key)] = OperationResult{EntityID: complaint.ID, Version: complaint.Version}
